@@ -21,12 +21,14 @@ export interface QuranAyah {
   globalNumber: number;
   numberInSurah: number;
   text: string;
+  normalizedText?: string;
   segments: TextSegment[];
 }
 
 export interface QuranSurah {
   number: number;
   name: string;
+  normalizedName?: string;
   revelationTypeArabic: string;
   ayahs: QuranAyah[];
 }
@@ -119,25 +121,30 @@ export function filterAndSortQuranSurahs(
   return rawSurahs
     .slice()
     .sort((a, b) => a.number - b.number)
-    .map((surah) => ({
-      number: surah.number,
-      name: surah.name.replace(/^\uFEFF/, '').trim(),
-      revelationTypeArabic:
-        surah.revelationType === 'Medinan' ? 'مدنية' : 'مكية',
-      ayahs: surah.ayahs.map((ayah) => {
-        const text = stripLeadingBismillah(
-          surah.number,
-          ayah.numberInSurah,
-          ayah.text
-        );
-        return {
-          globalNumber: ayah.number,
-          numberInSurah: ayah.numberInSurah,
-          text,
-          segments: splitDivineNameSegments(text),
-        };
-      }),
-    }));
+    .map((surah) => {
+      const cleanName = surah.name.replace(/^\uFEFF/, '').trim();
+      return {
+        number: surah.number,
+        name: cleanName,
+        normalizedName: normalizeArabicText(cleanName),
+        revelationTypeArabic:
+          surah.revelationType === 'Medinan' ? 'مدنية' : 'مكية',
+        ayahs: surah.ayahs.map((ayah) => {
+          const text = stripLeadingBismillah(
+            surah.number,
+            ayah.numberInSurah,
+            ayah.text
+          );
+          return {
+            globalNumber: ayah.number,
+            numberInSurah: ayah.numberInSurah,
+            text,
+            normalizedText: normalizeArabicText(text),
+            segments: splitDivineNameSegments(text),
+          };
+        }),
+      };
+    });
 }
 
 export function getAdjacentSurahNumber(
@@ -196,7 +203,8 @@ export function searchSurahsAndAyahs(
   const results: SearchSurahResult[] = [];
 
   for (const surah of surahs) {
-    const surahNameNorm = normalizeArabicText(surah.name);
+    const surahNameNorm =
+      surah.normalizedName ?? normalizeArabicText(surah.name);
     const matchesName = surahNameNorm.includes(normalizedQuery);
 
     if (matchesName) {
@@ -209,7 +217,9 @@ export function searchSurahsAndAyahs(
     }
 
     const matchedAyahs = surah.ayahs.filter((ayah) =>
-      normalizeArabicText(ayah.text).includes(normalizedQuery)
+      (ayah.normalizedText ?? normalizeArabicText(ayah.text)).includes(
+        normalizedQuery
+      )
     );
 
     if (matchedAyahs.length > 0) {

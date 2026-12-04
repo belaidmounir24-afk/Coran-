@@ -13,6 +13,7 @@ import {
 import { SurahFooter } from './components/SurahFooter';
 import { TopBar } from './components/TopBar';
 import { fetchCompleteQuran } from './services/quranApi';
+import { debounce } from './utils/debounce';
 import {
   clampFontSize,
   DEFAULT_FONT_SIZE,
@@ -104,6 +105,7 @@ export default function App() {
   const [reloadToken, setReloadToken] = useState(0);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [visibleAllCount, setVisibleAllCount] = useState(
     INITIAL_VISIBLE_SURAHS
   );
@@ -145,9 +147,35 @@ export default function App() {
     return () => controller.abort();
   }, [reloadToken]);
 
+  const performSearch = useCallback((query: string) => {
+    setDebouncedSearchQuery(query);
+  }, []);
+
+  const debouncedSearch = useMemo(
+    () => debounce(performSearch, 300),
+    [performSearch]
+  );
+
+  useEffect(() => {
+    return () => debouncedSearch.cancel();
+  }, [debouncedSearch]);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchQuery(value);
+      if (value.trim() === '') {
+        debouncedSearch.cancel();
+        setDebouncedSearchQuery('');
+      } else {
+        debouncedSearch(value);
+      }
+    },
+    [debouncedSearch]
+  );
+
   const searchResults = useMemo(
-    () => searchSurahsAndAyahs(surahs, searchQuery),
-    [surahs, searchQuery]
+    () => searchSurahsAndAyahs(surahs, debouncedSearchQuery),
+    [surahs, debouncedSearchQuery]
   );
 
   const matchedAyahCount = useMemo(
@@ -175,8 +203,10 @@ export default function App() {
 
   const handleJumpToSurah = useCallback(
     (surahNumber: number) => {
-      if (searchQuery.trim() !== '') {
+      if (searchQuery.trim() !== '' || debouncedSearchQuery.trim() !== '') {
+        debouncedSearch.cancel();
         setSearchQuery('');
+        setDebouncedSearchQuery('');
       }
       setPrefs((prev) => ({ ...prev, activeSurahNumber: surahNumber }));
 
@@ -194,7 +224,7 @@ export default function App() {
         });
       });
     },
-    [searchQuery, surahs]
+    [debouncedSearch, debouncedSearchQuery, searchQuery, surahs]
   );
 
   const handleJumpToBookmark = useCallback(() => {
@@ -202,8 +232,10 @@ export default function App() {
       return;
     }
     const { surahNumber, ayahNumberInSurah } = prefs.bookmark;
-    if (searchQuery.trim() !== '') {
+    if (searchQuery.trim() !== '' || debouncedSearchQuery.trim() !== '') {
+      debouncedSearch.cancel();
       setSearchQuery('');
+      setDebouncedSearchQuery('');
     }
     setPrefs((prev) => ({ ...prev, activeSurahNumber: surahNumber }));
 
@@ -230,7 +262,14 @@ export default function App() {
         }
       });
     });
-  }, [prefs.bookmark, prefs.viewMode, searchQuery, surahs]);
+  }, [
+    debouncedSearch,
+    debouncedSearchQuery,
+    prefs.bookmark,
+    prefs.viewMode,
+    searchQuery,
+    surahs,
+  ]);
 
   const handleToggleBookmark = (
     surahNumber: number,
@@ -331,7 +370,8 @@ export default function App() {
             }))
           }
           searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
+          debouncedSearchQuery={debouncedSearchQuery}
+          onSearchChange={handleSearchChange}
           matchedSurahCount={searchResults.length}
           matchedAyahCount={matchedAyahCount}
           bookmark={prefs.bookmark}
@@ -362,7 +402,7 @@ export default function App() {
           onToggleBookmark={handleToggleBookmark}
           onCopyAyah={handleCopyAyah}
           copiedAyahKey={copiedAyahKey}
-          searchQuery={searchQuery}
+          searchQuery={debouncedSearchQuery}
         />
 
         <AdminPanel

@@ -235,7 +235,7 @@ export function AdminPanel({
                   : 'أدخل رمز الإدارة...'
               }
               autoComplete="current-password"
-              className="min-h-[42px] flex-1 rounded-lg border border-[#E5DFD3] bg-[#FBF9F5] px-3.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-emerald-700 focus:outline-none dark:border-[#34302A] dark:bg-[#141311] dark:text-[#F3EFE6] dark:placeholder:text-[#8A837C]"
+              className="input-field min-h-[42px] flex-1 rounded-lg border border-[#E5DFD3] bg-[#FBF9F5] px-3.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-emerald-700 focus:outline-none dark:border-[#34302A] dark:bg-[#141311] dark:text-[#F3EFE6] dark:placeholder:text-[#8A837C]"
             />
             <button
               type="submit"

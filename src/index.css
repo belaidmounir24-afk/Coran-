@@ -27,6 +27,16 @@
   text-align-last: center;
 }
 
+.input-field {
+  will-change: transform;
+  contain: content;
+}
+
+.input-field::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 @media print {
   .no-print {
     display: none !important;

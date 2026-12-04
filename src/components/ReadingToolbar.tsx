@@ -38,6 +38,7 @@ interface ReadingToolbarProps {
   useArabicNumerals: boolean;
   onToggleArabicNumerals: () => void;
   searchQuery: string;
+  debouncedSearchQuery: string;
   onSearchChange: (q: string) => void;
   matchedSurahCount: number;
   matchedAyahCount: number;
@@ -64,6 +65,7 @@ export function ReadingToolbar({
   useArabicNumerals,
   onToggleArabicNumerals,
   searchQuery,
+  debouncedSearchQuery,
   onSearchChange,
   matchedSurahCount,
   matchedAyahCount,
@@ -96,7 +98,7 @@ export function ReadingToolbar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="ابحث باسم السورة، رقمها، أو كلمة من الآيات..."
-              className="min-h-[42px] w-full rounded-lg border border-[#E5DFD3] bg-[#FBF9F5] pr-10 pl-10 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-emerald-700 focus:outline-none disabled:opacity-50 dark:border-[#34302A] dark:bg-[#141311] dark:text-[#F3EFE6] dark:placeholder:text-[#8A837C] dark:focus:border-emerald-500"
+              className="input-field min-h-[42px] w-full rounded-lg border border-[#E5DFD3] bg-[#FBF9F5] pr-10 pl-10 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-emerald-700 focus:outline-none disabled:opacity-50 dark:border-[#34302A] dark:bg-[#141311] dark:text-[#F3EFE6] dark:placeholder:text-[#8A837C] dark:focus:border-emerald-500"
             />
             {searchQuery && (
               <button
@@ -265,8 +267,9 @@ export function ReadingToolbar({
           <div className="flex flex-wrap items-center gap-2">
             {searchQuery.trim() !== '' && (
               <span className="text-xs font-medium tabular-nums text-[#57534E] dark:text-[#A8A29E]">
-                النتائج: {formatAyahNumber(matchedSurahCount, useArabicNumerals)}{' '}
-                سورة · {formatAyahNumber(matchedAyahCount, useArabicNumerals)} آية
+                {searchQuery !== debouncedSearchQuery
+                  ? 'جاري البحث...'
+                  : `النتائج: ${formatAyahNumber(matchedSurahCount, useArabicNumerals)} سورة · ${formatAyahNumber(matchedAyahCount, useArabicNumerals)} آية`}
               </span>
             )}
 
