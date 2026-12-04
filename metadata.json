@@ -1,0 +1,6 @@
+{
+  "name": "سورة الرحمن - مكتوبة بالتشكيل",
+  "description": "عرض كامل لسورة الرحمن مكتوبة بالتشكيل الكامل مع إبراز أسماء الله الحسنى وأرقام الآيات، وبحث فوري، ووضع القراءة الليلي، وحفظ موضع القراءة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
