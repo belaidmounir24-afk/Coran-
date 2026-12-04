@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminPanel } from './components/AdminPanel';
 import {
   QuranReaderView,
   type SelectedQuranAyah,
@@ -156,6 +157,14 @@ export default function App() {
         0
       ),
     [searchResults]
+  );
+
+  const activeSurah = useMemo(
+    () =>
+      surahs.find((s) => s.number === prefs.activeSurahNumber) ??
+      surahs[0] ??
+      null,
+    [surahs, prefs.activeSurahNumber]
   );
 
   const handleLoadMoreSurahs = useCallback(() => {
@@ -354,6 +363,11 @@ export default function App() {
           onCopyAyah={handleCopyAyah}
           copiedAyahKey={copiedAyahKey}
           searchQuery={searchQuery}
+        />
+
+        <AdminPanel
+          activeSurah={activeSurah}
+          useArabicNumerals={prefs.useArabicNumerals}
         />
 
         <SurahFooter
